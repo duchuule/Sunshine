@@ -169,6 +169,16 @@ namespace video {
       return AV_PROFILE_H264_CONSTRAINED_BASELINE;
     }
 
+    // FFmpeg's Media Foundation encoder maps any profile other than main/high to baseline.
+    if (encoder_name == "h264_mf"sv) {
+      if (config::video.mf.mf_h264_profile == "main"sv) {
+        return AV_PROFILE_H264_MAIN;
+      }
+      if (config::video.mf.mf_h264_profile == "baseline"sv) {
+        return AV_PROFILE_H264_CONSTRAINED_BASELINE;
+      }
+    }
+
     return AV_PROFILE_H264_HIGH;
   }
 
@@ -1241,8 +1251,8 @@ namespace video {
       // Common options for AV1 - Qualcomm MF encoder
       {
         {"hw_encoding"s, 1},
-        {"rate_control"s, "cbr"s},
-        {"scenario"s, "display_remoting"s},
+        {"rate_control"s, &config::video.mf.mf_rate_control},
+        {"scenario"s, &config::video.mf.mf_scenario},
       },
       {},  // SDR-specific options
       {},  // HDR-specific options
@@ -1256,8 +1266,8 @@ namespace video {
       // Common options for HEVC - Qualcomm MF encoder
       {
         {"hw_encoding"s, 1},
-        {"rate_control"s, "cbr"s},
-        {"scenario"s, "display_remoting"s},
+        {"rate_control"s, &config::video.mf.mf_rate_control},
+        {"scenario"s, &config::video.mf.mf_scenario},
       },
       {},  // SDR-specific options
       {},  // HDR-specific options
@@ -1271,8 +1281,8 @@ namespace video {
       // Common options for H.264 - Qualcomm MF encoder
       {
         {"hw_encoding"s, 1},
-        {"rate_control"s, "cbr"s},
-        {"scenario"s, "display_remoting"s},
+        {"rate_control"s, &config::video.mf.mf_rate_control},
+        {"scenario"s, &config::video.mf.mf_scenario},
       },
       {},  // SDR-specific options
       {},  // HDR-specific options
@@ -2341,8 +2351,9 @@ namespace video {
         ctx->keyint_min = 1;
       } else if (encoder.flags & FIXED_GOP_SIZE) {
         // Fixed GOP for encoders that don't support on-demand IDR (e.g. Media Foundation).
-        ctx->gop_size = 120;  // ~2 seconds at 60 FPS - larger to reduce oversized IDR frame frequency
-        ctx->keyint_min = 120;
+        // Defaults to 120 frames (~2 seconds at 60 FPS) to reduce oversized IDR frame frequency.
+        ctx->gop_size = config::video.mf.mf_gop_size;
+        ctx->keyint_min = config::video.mf.mf_gop_size;
       } else {
         // Use an infinite GOP length since I-frames are generated on demand.
         ctx->gop_size = encoder.flags & LIMITED_GOP_SIZE ?
@@ -2363,6 +2374,12 @@ namespace video {
       // We forcefully reset the flags to avoid clash on reuse of AVCodecContext
       ctx->flags = 0;
       ctx->flags |= AV_CODEC_FLAG_CLOSED_GOP | AV_CODEC_FLAG_LOW_DELAY;
+
+      // Media Foundation maps AV_CODEC_FLAG_LOW_DELAY to CODECAPI_AVLowLatencyMode, which can be disabled
+      // to work around driver issues on older hardware encoders.
+      if (encoder.name == "mediafoundation"sv && !config::video.mf.mf_low_latency) {
+        ctx->flags &= ~AV_CODEC_FLAG_LOW_DELAY;
+      }
 
       ctx->flags2 |= AV_CODEC_FLAG2_FAST;
 

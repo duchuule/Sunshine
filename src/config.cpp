@@ -774,6 +774,14 @@ namespace config {
       2,  // vk.quality (default: 2 = balanced, 1 = speed, 3 = quality)
     },
 
+    {
+      "cbr",  // mf_rate_control
+      "display_remoting",  // mf_scenario
+      true,  // mf_low_latency
+      120,  // mf_gop_size
+      "high",  // mf_h264_profile
+    },  // mf
+
     {},  // capture
     false,  // fp16_sdr_gamma_encoded
     {},  // encoder
@@ -1702,6 +1710,12 @@ namespace config {
     int_f(vars, "qsv_preset", video.qsv.qsv_preset, qsv::preset_from_view);
     int_f(vars, "qsv_coder", video.qsv.qsv_cavlc, qsv::coder_from_view);
     bool_f(vars, "qsv_slow_hevc", video.qsv.qsv_slow_hevc);
+
+    string_f(vars, "mf_rate_control", video.mf.mf_rate_control);
+    string_f(vars, "mf_scenario", video.mf.mf_scenario);
+    bool_f(vars, "mf_low_latency", video.mf.mf_low_latency);
+    int_between_f(vars, "mf_gop_size", video.mf.mf_gop_size, {1, 600});
+    string_f(vars, "mf_h264_profile", video.mf.mf_h264_profile);
 
     std::string quality;
     string_f(vars, "amd_quality", quality);
