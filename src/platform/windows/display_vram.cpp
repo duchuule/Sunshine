@@ -1124,6 +1124,15 @@ namespace platf::dxgi {
       int result = base.init(display, adapter_p, pix_fmt);
       d3d11_device = base.device.get();
       hardware = d3d11_device != nullptr;
+
+      // Asynchronous encoders (such as hardware Media Foundation MFTs) submit work to this device
+      // from their own worker threads while Sunshine converts the next frame on the encode thread.
+      // FFmpeg's D3D11VA lock callbacks are no-ops here, so the device itself must serialize access
+      // to its immediate context, otherwise the encoder's reference frames get corrupted.
+      if (!result && hardware) {
+        set_multithread_protected();
+      }
+
       return result;
     }
 
@@ -1134,6 +1143,15 @@ namespace platf::dxgi {
      * @return Conversion status.
      */
     int convert(platf::img_t &img_base) override {
+      // Hold the device lock for the whole multi-call conversion so an asynchronous encoder
+      // thread cannot change immediate-context state between our state setup and draws.
+      if (device_mt) {
+        device_mt->Enter();
+        auto result = base.convert(img_base);
+        device_mt->Leave();
+        return result;
+      }
+
       return base.convert(img_base);
     }
 
@@ -1141,6 +1159,13 @@ namespace platf::dxgi {
      * @brief Apply the configured colorspace metadata to the active frame.
      */
     void apply_colorspace() override {
+      if (device_mt) {
+        device_mt->Enter();
+        base.apply_colorspace(colorspace);
+        device_mt->Leave();
+        return;
+      }
+
       base.apply_colorspace(colorspace);
     }
 
@@ -1171,19 +1196,34 @@ namespace platf::dxgi {
      */
     int prepare_to_derive_context(int hw_device_type) override {
       // QuickSync requires our device to be multithread-protected
-      if (hw_device_type == AV_HWDEVICE_TYPE_QSV) {
-        multithread_t mt;
-
-        auto status = base.device->QueryInterface(IID_ID3D11Multithread, (void **) &mt);
-        if (FAILED(status)) {
-          BOOST_LOG(warning) << "Failed to query ID3D11Multithread interface from device [0x"sv << util::hex(status).to_string_view() << ']';
-          return -1;
-        }
-
-        mt->SetMultithreadProtected(TRUE);
+      if (hw_device_type == AV_HWDEVICE_TYPE_QSV && !set_multithread_protected()) {
+        return -1;
       }
 
       return 0;
+    }
+
+    /**
+     * @brief Enable multithread protection on the encode device's immediate context.
+     *
+     * @return `true` when protection is enabled; `false` when the device does not expose `ID3D11Multithread`.
+     */
+    bool set_multithread_protected() {
+      if (device_mt) {
+        return true;
+      }
+
+      multithread_t mt;
+
+      auto status = base.device->QueryInterface(IID_ID3D11Multithread, (void **) &mt);
+      if (FAILED(status)) {
+        BOOST_LOG(warning) << "Failed to query ID3D11Multithread interface from device [0x"sv << util::hex(status).to_string_view() << ']';
+        return false;
+      }
+
+      mt->SetMultithreadProtected(TRUE);
+      device_mt = std::move(mt);
+      return true;
     }
 
     /**
@@ -1234,6 +1274,7 @@ namespace platf::dxgi {
   private:
     d3d_base_encode_device base;
     frame_t hwframe;
+    multithread_t device_mt;  ///< Multithread interface of the encode device, used to serialize immediate-context access.
   };
 
   /**
