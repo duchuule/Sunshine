@@ -25,6 +25,9 @@ export BUILD_VERSION
 export BRANCH
 export COMMIT
 
+# Match the deployment target used by the macOS CI build unless explicitly overridden.
+export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-15.0}"
+
 required_formulas=(
   "boost"
   "cmake"
@@ -32,9 +35,8 @@ required_formulas=(
   "graphviz"
   "node"
   "pkgconf"
-  "icu4c@78"
   "miniupnpc"
-  "openssl@3"
+  "openssl@4"
   "opus"
   "llvm"
   "qtbase"
@@ -92,12 +94,6 @@ function run_step_deps() {
 function run_step_cmake() {
   echo "Running step: CMake configure"
 
-  # Static Boost.Locale exposes ICU as transitive linker arguments, while Homebrew keeps ICU keg-only.
-  icu4c_root=$(brew --prefix icu4c@78 2>/dev/null)
-  export CPPFLAGS="${CPPFLAGS:+${CPPFLAGS} }-I${icu4c_root}/include"
-  export LDFLAGS="${LDFLAGS:+${LDFLAGS} }-L${icu4c_root}/lib"
-  export LIBRARY_PATH="${icu4c_root}/lib${LIBRARY_PATH:+:${LIBRARY_PATH}}"
-
   # prepare CMAKE args
   cmake_args=(
     "-B=build"
@@ -106,8 +102,7 @@ function run_step_cmake() {
     "-DBUILD_TESTS=${build_tests}"
     "-DBUILD_WERROR=ON"
     "-DCMAKE_BUILD_TYPE=${build_type}"
-    "-DICU_ROOT=${icu4c_root}"
-    "-DOPENSSL_ROOT_DIR=$(brew --prefix openssl@3 2>/dev/null)"
+    "-DOPENSSL_ROOT_DIR=$(brew --prefix openssl@4 2>/dev/null)"
     "-DOpus_ROOT_DIR=$(brew --prefix opus 2>/dev/null)"
     "-DQt6_DIR=$(brew --prefix qtbase 2>/dev/null)/lib/cmake/Qt6"
     "-DQt6Svg_DIR=$(brew --prefix qtsvg 2>/dev/null)/lib/cmake/Qt6Svg"

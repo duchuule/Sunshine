@@ -135,13 +135,11 @@ if(NOT BOOST_USE_STATIC)
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "\
                 ${CPACK_DEBIAN_PACKAGE_DEPENDS}, \
                 libboost-filesystem${Boost_VERSION}, \
-                libboost-locale${Boost_VERSION}, \
                 libboost-log${Boost_VERSION}, \
                 libboost-program-options${Boost_VERSION}")
     set(CPACK_RPM_PACKAGE_REQUIRES "\
                 ${CPACK_RPM_PACKAGE_REQUIRES}, \
                 boost-filesystem >= ${Boost_VERSION}, \
-                boost-locale >= ${Boost_VERSION}, \
                 boost-log >= ${Boost_VERSION}, \
                 boost-program-options >= ${Boost_VERSION}")
     list(APPEND CPACK_FREEBSD_PACKAGE_DEPS
@@ -164,10 +162,12 @@ if(${SUNSHINE_TRAY} STREQUAL 1)
     # because Qt6 will not allow icons not part of the theme... so we will use icons from our web directory instead
 
     if(SUNSHINE_TRAY_QT_VERSION EQUAL 6)
+        # Qt loads platform plugins at runtime, so shlibdeps cannot detect this dependency.
         set(CPACK_DEBIAN_PACKAGE_DEPENDS "\
                     ${CPACK_DEBIAN_PACKAGE_DEPENDS}, \
                     libqt6widgets6, \
-                    libqt6svg6"
+                    libqt6svg6, \
+                    qt6-qpa-plugins"
         )
         set(CPACK_RPM_PACKAGE_REQUIRES "\
                     ${CPACK_RPM_PACKAGE_REQUIRES}, \
