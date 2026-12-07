@@ -2107,8 +2107,12 @@ namespace platf::dxgi {
         BOOST_LOG(warning) << "Detected AMD GPU but AMF failed to load"sv;
       }
     } else if (adapter_desc.VendorId == 0x8086) {  // Intel
-      // If it's not a QSV encoder, it's not compatible with an Intel GPU
-      if (!boost::algorithm::ends_with(name, "_qsv")) {
+      // Intel GPUs normally use QuickSync (QSV). However, on older Intel GPUs (e.g. pre-Skylake
+      // such as Broadwell) the modern QSV/oneVPL runtime no longer initializes, while the GPU's
+      // hardware encoder is still reachable through a Media Foundation (_mf) encoder MFT. Allow
+      // Media Foundation encoders on Intel as a fallback so these GPUs retain hardware encoding.
+      if (!boost::algorithm::ends_with(name, "_qsv") &&
+          !boost::algorithm::ends_with(name, "_mf")) {
         return false;
       }
       if (config.chromaSamplingType == 1) {

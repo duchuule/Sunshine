@@ -106,6 +106,7 @@ const config = ref(props.config)
             <option value="nvenc">NVIDIA NVENC</option>
             <option value="quicksync">Intel QuickSync</option>
             <option value="amdvce">AMD AMF/VCE</option>
+            <option value="mediafoundation">Media Foundation</option>
           </template>
           <template #freebsd>
             <option value="vulkan">Vulkan</option>
