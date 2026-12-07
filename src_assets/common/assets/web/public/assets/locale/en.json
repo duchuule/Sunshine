@@ -330,7 +330,7 @@
     "max_stream_resolution": "Maximum Stream Resolution",
     "max_stream_resolution_desc": "The maximum resolution (formatted as WIDTHxHEIGHT, e.g. 2560x1440) that Sunshine will stream at. Larger client requests are downscaled, preserving aspect ratio. Lowering this reduces encoding latency on hosts where the encoder cannot keep up with the requested resolution. If empty, the resolution requested by Moonlight is used.",
     "mf_gop_size": "Media Foundation Keyframe Interval",
-    "mf_gop_size_desc": "Number of frames between periodic keyframes when using the Media Foundation encoder. Lower values recover from corruption faster at the cost of more bandwidth. Range: 1-600.",
+    "mf_gop_size_desc": "Number of frames between periodic keyframes when using the Media Foundation encoder. Use 0 to disable periodic keyframes and only send keyframes when the client requests them; some older Intel GPUs produce corrupt periodic keyframes. Range: 0-600.",
     "mf_h264_profile": "Media Foundation H.264 Profile",
     "mf_h264_profile_desc": "H.264 profile used by the Media Foundation encoder. Baseline uses CAVLC entropy coding, which may avoid corruption on some older Intel GPUs.",
     "mf_low_latency": "Media Foundation Low Latency Mode",

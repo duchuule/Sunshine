@@ -778,7 +778,7 @@ namespace config {
       "cbr",  // mf_rate_control
       "display_remoting",  // mf_scenario
       true,  // mf_low_latency
-      120,  // mf_gop_size
+      0,  // mf_gop_size
       "high",  // mf_h264_profile
     },  // mf
 
@@ -1714,7 +1714,7 @@ namespace config {
     string_f(vars, "mf_rate_control", video.mf.mf_rate_control);
     string_f(vars, "mf_scenario", video.mf.mf_scenario);
     bool_f(vars, "mf_low_latency", video.mf.mf_low_latency);
-    int_between_f(vars, "mf_gop_size", video.mf.mf_gop_size, {1, 600});
+    int_between_f(vars, "mf_gop_size", video.mf.mf_gop_size, {0, 600});
     string_f(vars, "mf_h264_profile", video.mf.mf_h264_profile);
 
     std::string quality;

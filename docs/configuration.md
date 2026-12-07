@@ -3018,14 +3018,16 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     <tr>
         <td>Description</td>
         <td colspan="2">
-            Number of frames between periodic keyframes for the Media Foundation encoder (1-600).
+            Number of frames between periodic keyframes for the Media Foundation encoder (0-600).
+            A value of 0 disables periodic keyframes, so keyframes are only sent when the client requests them.
+            Some older Intel GPUs produce corrupt periodic keyframes.
             @note{This option only applies when using mediafoundation [encoder](#encoder).}
         </td>
     </tr>
     <tr>
         <td>Default</td>
         <td colspan="2">@code{}
-            120
+            0
             @endcode</td>
     </tr>
     <tr>

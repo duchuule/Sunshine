@@ -86,7 +86,7 @@ const config = ref(props.config)
     <!-- Media Foundation Keyframe Interval -->
     <div class="mb-3">
       <label for="mf_gop_size" class="form-label">{{ $t('config.mf_gop_size') }}</label>
-      <input type="number" min="1" max="600" class="form-control" id="mf_gop_size" placeholder="120" v-model="config.mf_gop_size" />
+      <input type="number" min="0" max="600" class="form-control" id="mf_gop_size" placeholder="0" v-model="config.mf_gop_size" />
       <div class="form-text">{{ $t('config.mf_gop_size_desc') }}</div>
     </div>
 

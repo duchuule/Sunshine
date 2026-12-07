@@ -148,7 +148,7 @@ namespace config {
       std::string mf_rate_control;  ///< FFmpeg Media Foundation rate-control mode (e.g. cbr, pc_vbr, ld_vbr, quality, default).
       std::string mf_scenario;  ///< FFmpeg Media Foundation usage scenario (e.g. display_remoting, live_streaming, camera_record, default).
       bool mf_low_latency;  ///< Whether the Media Foundation encoder runs in low-latency mode.
-      int mf_gop_size;  ///< Frames between periodic Media Foundation keyframes.
+      int mf_gop_size;  ///< Frames between periodic Media Foundation keyframes, or 0 for on-demand keyframes only.
       std::string mf_h264_profile;  ///< H.264 profile used by Media Foundation: high, main, or baseline.
     } mf;  ///< Media Foundation encoder options.
 

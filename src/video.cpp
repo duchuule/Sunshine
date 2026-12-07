@@ -2350,10 +2350,12 @@ namespace video {
         ctx->gop_size = 600;
         ctx->keyint_min = 1;
       } else if (encoder.flags & FIXED_GOP_SIZE) {
-        // Fixed GOP for encoders that don't support on-demand IDR (e.g. Media Foundation).
-        // Defaults to 120 frames (~2 seconds at 60 FPS) to reduce oversized IDR frame frequency.
-        ctx->gop_size = config::video.mf.mf_gop_size;
-        ctx->keyint_min = config::video.mf.mf_gop_size;
+        // Configurable GOP for Media Foundation. A value of 0 disables periodic keyframes and relies on
+        // on-demand IDR frames (forced through CODECAPI_AVEncVideoForceKeyFrame), because some Intel MFTs
+        // emit corrupt periodic keyframes while their forced keyframes decode correctly.
+        const int gop_size = config::video.mf.mf_gop_size > 0 ? config::video.mf.mf_gop_size : std::numeric_limits<std::int16_t>::max();
+        ctx->gop_size = gop_size;
+        ctx->keyint_min = gop_size;
       } else {
         // Use an infinite GOP length since I-frames are generated on demand.
         ctx->gop_size = encoder.flags & LIMITED_GOP_SIZE ?
