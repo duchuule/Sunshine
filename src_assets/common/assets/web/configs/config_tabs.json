@@ -131,7 +131,12 @@
     "options": {
       "qsv_preset": "medium",
       "qsv_coder": "auto",
-      "qsv_slow_hevc": "disabled"
+      "qsv_slow_hevc": "disabled",
+      "mf_rate_control": "cbr",
+      "mf_scenario": "display_remoting",
+      "mf_low_latency": "enabled",
+      "mf_gop_size": 120,
+      "mf_h264_profile": "high"
     }
   },
   {

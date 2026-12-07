@@ -43,5 +43,62 @@ const config = ref(props.config)
               v-model="config.qsv_slow_hevc"
               default="false"
     ></Checkbox>
+
+    <!-- Media Foundation Rate Control -->
+    <div class="mb-3">
+      <label for="mf_rate_control" class="form-label">{{ $t('config.mf_rate_control') }}</label>
+      <select id="mf_rate_control" class="form-select" v-model="config.mf_rate_control">
+        <option value="default">default</option>
+        <option value="cbr">cbr</option>
+        <option value="pc_vbr">pc_vbr</option>
+        <option value="u_vbr">u_vbr</option>
+        <option value="quality">quality</option>
+        <option value="ld_vbr">ld_vbr</option>
+        <option value="g_vbr">g_vbr</option>
+        <option value="gld_vbr">gld_vbr</option>
+      </select>
+      <div class="form-text">{{ $t('config.mf_rate_control_desc') }}</div>
+    </div>
+
+    <!-- Media Foundation Scenario -->
+    <div class="mb-3">
+      <label for="mf_scenario" class="form-label">{{ $t('config.mf_scenario') }}</label>
+      <select id="mf_scenario" class="form-select" v-model="config.mf_scenario">
+        <option value="default">default</option>
+        <option value="display_remoting">display_remoting</option>
+        <option value="video_conference">video_conference</option>
+        <option value="archive">archive</option>
+        <option value="live_streaming">live_streaming</option>
+        <option value="camera_record">camera_record</option>
+        <option value="display_remoting_with_feature_map">display_remoting_with_feature_map</option>
+      </select>
+      <div class="form-text">{{ $t('config.mf_scenario_desc') }}</div>
+    </div>
+
+    <!-- Media Foundation Low Latency Mode -->
+    <Checkbox class="mb-3"
+              id="mf_low_latency"
+              locale-prefix="config"
+              v-model="config.mf_low_latency"
+              default="true"
+    ></Checkbox>
+
+    <!-- Media Foundation Keyframe Interval -->
+    <div class="mb-3">
+      <label for="mf_gop_size" class="form-label">{{ $t('config.mf_gop_size') }}</label>
+      <input type="number" min="1" max="600" class="form-control" id="mf_gop_size" placeholder="120" v-model="config.mf_gop_size" />
+      <div class="form-text">{{ $t('config.mf_gop_size_desc') }}</div>
+    </div>
+
+    <!-- Media Foundation H.264 Profile -->
+    <div class="mb-3">
+      <label for="mf_h264_profile" class="form-label">{{ $t('config.mf_h264_profile') }}</label>
+      <select id="mf_h264_profile" class="form-select" v-model="config.mf_h264_profile">
+        <option value="high">high</option>
+        <option value="main">main</option>
+        <option value="baseline">baseline</option>
+      </select>
+      <div class="form-text">{{ $t('config.mf_h264_profile_desc') }}</div>
+    </div>
   </div>
 </template>

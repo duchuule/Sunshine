@@ -2938,6 +2938,129 @@ consent prompt for directory ACLs, so the Web UI shows setup steps for correctin
     </tr>
 </table>
 
+### mf_rate_control
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Rate-control mode passed to FFmpeg's Media Foundation encoder
+            (default, cbr, pc_vbr, u_vbr, quality, ld_vbr, g_vbr, gld_vbr).
+            @note{This option only applies when using mediafoundation [encoder](#encoder).}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            cbr
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mf_rate_control = cbr
+            @endcode</td>
+    </tr>
+</table>
+
+### mf_scenario
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Usage scenario hint passed to FFmpeg's Media Foundation encoder (default, display_remoting,
+            video_conference, archive, live_streaming, camera_record, display_remoting_with_feature_map).
+            @note{This option only applies when using mediafoundation [encoder](#encoder).}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            display_remoting
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mf_scenario = display_remoting
+            @endcode</td>
+    </tr>
+</table>
+
+### mf_low_latency
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Run the Media Foundation encoder in low-latency mode.
+            @note{This option only applies when using mediafoundation [encoder](#encoder).}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            enabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mf_low_latency = enabled
+            @endcode</td>
+    </tr>
+</table>
+
+### mf_gop_size
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Number of frames between periodic keyframes for the Media Foundation encoder (1-600).
+            @note{This option only applies when using mediafoundation [encoder](#encoder).}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            120
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mf_gop_size = 120
+            @endcode</td>
+    </tr>
+</table>
+
+### mf_h264_profile
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            H.264 profile used by the Media Foundation encoder (high, main, baseline). Baseline uses CAVLC
+            entropy coding, which may avoid corruption on some older Intel GPUs.
+            @note{This option only applies when using mediafoundation [encoder](#encoder).}
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            high
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            mf_h264_profile = high
+            @endcode</td>
+    </tr>
+</table>
+
 ## AMD AMF Encoder
 
 ### amd_usage
